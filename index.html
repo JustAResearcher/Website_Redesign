@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meowcoin | Blockchain for Animal Welfare</title>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#d4a017;--gold-light:#f5c842;--gold-glow:rgba(212,160,23,.5);
+  --bg:#0a0e1a;--bg2:#0f1428;--bg3:#141a30;
+  --text:#e8e8e8;--text-dim:#8892a8;
+  --purple:#7c3aed;--blue:#2563eb;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+a{color:var(--gold);text-decoration:none}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(20px);background:rgba(10,14,26,.7);border-bottom:1px solid rgba(212,160,23,.1);transition:all .3s}
+nav.scrolled{padding:.6rem 2rem;background:rgba(10,14,26,.95);box-shadow:0 4px 30px rgba(0,0,0,.5)}
+.nav-logo{font-size:1.5rem;font-weight:800;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav-links{display:flex;gap:2rem;align-items:center}
+.nav-links a{color:var(--text-dim);font-size:.9rem;font-weight:500;transition:color .3s}
+.nav-links a:hover{color:var(--gold)}
+.nav-cta{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#000;padding:.6rem 1.5rem;border-radius:50px;font-weight:700;font-size:.85rem;transition:all .3s;box-shadow:0 0 20px var(--gold-glow)}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 0 40px var(--gold-glow)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:6rem 2rem 4rem}
+.hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 50%,rgba(124,58,237,.15),transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(212,160,23,.1),transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(37,99,235,.1),transparent 50%),var(--bg)}
+.hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(212,160,23,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(212,160,23,.03) 1px,transparent 1px);background-size:60px 60px;animation:gridMove 20s linear infinite}
+@keyframes gridMove{to{transform:translate(60px,60px)}}
+#particles{position:absolute;inset:0;pointer-events:none}
+.hero-content{position:relative;z-index:2;text-align:center;max-width:900px}
+.hero-badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(212,160,23,.1);border:1px solid rgba(212,160,23,.3);border-radius:50px;padding:.4rem 1.2rem;font-size:.8rem;color:var(--gold);margin-bottom:2rem;animation:pulse-border 3s ease-in-out infinite}
+@keyframes pulse-border{0%,100%{border-color:rgba(212,160,23,.3)}50%{border-color:rgba(212,160,23,.8)}}
+.hero h1{font-size:clamp(2.5rem,7vw,5.5rem);font-weight:900;line-height:1.05;margin-bottom:1rem;background:linear-gradient(135deg,#fff 0%,var(--gold-light) 50%,var(--gold) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:titleShimmer 5s ease-in-out infinite}
+@keyframes titleShimmer{0%,100%{filter:brightness(1)}50%{filter:brightness(1.3)}}
+.hero .subtitle{font-size:clamp(1rem,2.5vw,1.5rem);color:var(--gold);font-weight:600;margin-bottom:1rem}
+.hero .desc{font-size:1.1rem;color:var(--text-dim);max-width:600px;margin:0 auto 2.5rem}
+.hero-buttons{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-light));color:#000;padding:.9rem 2.5rem;border-radius:50px;font-weight:800;font-size:1rem;border:none;cursor:pointer;transition:all .3s;box-shadow:0 0 30px var(--gold-glow),0 10px 40px rgba(0,0,0,.3);position:relative;overflow:hidden}
+.btn-primary::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(transparent,rgba(255,255,255,.15),transparent);transform:rotate(45deg);animation:btnShine 3s ease-in-out infinite}
+@keyframes btnShine{0%{transform:translateX(-100%) rotate(45deg)}100%{transform:translateX(100%) rotate(45deg)}}
+.btn-primary:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 0 60px var(--gold-glow),0 15px 50px rgba(0,0,0,.4)}
+.btn-secondary{background:transparent;color:var(--gold);padding:.9rem 2.5rem;border-radius:50px;font-weight:700;font-size:1rem;border:2px solid var(--gold);cursor:pointer;transition:all .3s}
+.btn-secondary:hover{background:rgba(212,160,23,.1);transform:translateY(-2px)}
+.hero-mascot{position:absolute;right:5%;top:50%;transform:translateY(-50%);width:clamp(200px,25vw,400px);opacity:.15;animation:float 6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(-50%) translateX(0)}50%{transform:translateY(-55%) translateX(10px)}}
+
+/* QUICK LINKS */
+.quick-links{display:flex;gap:1.5rem;justify-content:center;margin-top:3rem;flex-wrap:wrap}
+.qlink{display:flex;align-items:center;gap:.6rem;padding:.8rem 1.5rem;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;transition:all .3s;cursor:pointer}
+.qlink:hover{border-color:var(--gold);background:rgba(212,160,23,.05);transform:translateY(-2px)}
+.qlink-icon{width:36px;height:36px;border-radius:8px;background:rgba(212,160,23,.15);display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.qlink span{font-weight:600;font-size:.9rem}
+
+/* SECTIONS */
+section{padding:6rem 2rem}
+.container{max-width:1200px;margin:0 auto}
+.section-badge{display:inline-flex;align-items:center;gap:.4rem;background:rgba(212,160,23,.1);border:1px solid rgba(212,160,23,.2);border-radius:50px;padding:.3rem 1rem;font-size:.75rem;color:var(--gold);text-transform:uppercase;letter-spacing:2px;font-weight:700;margin-bottom:1rem}
+.section-title{font-size:clamp(2rem,4vw,3.5rem);font-weight:900;margin-bottom:1rem}
+.section-title .accent{color:var(--gold)}
+.section-desc{color:var(--text-dim);max-width:600px;margin:0 auto 3rem;text-align:center}
+
+/* ANIMATE ON SCROLL */
+.anim{opacity:0;transform:translateY(40px);transition:all .8s cubic-bezier(.16,1,.3,1)}
+.anim.visible{opacity:1;transform:translateY(0)}
+.anim-delay-1{transition-delay:.1s}
+.anim-delay-2{transition-delay:.2s}
+.anim-delay-3{transition-delay:.3s}
+
+/* IMPACT STATS */
+.impact{background:linear-gradient(180deg,var(--bg) 0%,#1a1000 50%,var(--bg) 100%);text-align:center}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:2rem;margin-bottom:4rem}
+.stat-card{background:linear-gradient(135deg,rgba(212,160,23,.08),rgba(212,160,23,.02));border:1px solid rgba(212,160,23,.15);border-radius:24px;padding:3rem 2rem;position:relative;overflow:hidden;transition:all .4s}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.stat-card:hover{transform:translateY(-8px);border-color:var(--gold);box-shadow:0 20px 60px rgba(212,160,23,.15)}
+.stat-icon{font-size:2rem;margin-bottom:1rem}
+.stat-number{font-size:3.5rem;font-weight:900;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1.2}
+.stat-label{font-size:1rem;font-weight:600;margin-top:.3rem}
+.stat-sublabel{font-size:.8rem;color:var(--text-dim);margin-top:.3rem}
+
+/* DONATIONS */
+.donations{background:var(--bg2)}
+.donations-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1.5rem}
+.donation-card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:1.5rem;display:flex;justify-content:space-between;align-items:center;transition:all .3s}
+.donation-card:hover{border-color:var(--gold);background:rgba(212,160,23,.03)}
+.donation-info h4{font-weight:600}
+.donation-info span{color:var(--text-dim);font-size:.85rem}
+.donation-amount{background:rgba(212,160,23,.15);color:var(--gold);font-weight:800;padding:.4rem 1rem;border-radius:8px;font-size:.95rem}
+.view-all-btn{display:inline-flex;align-items:center;gap:.5rem;margin-top:2rem;padding:.8rem 2rem;border:1px solid rgba(212,160,23,.3);border-radius:50px;color:var(--gold);font-weight:600;transition:all .3s}
+.view-all-btn:hover{background:rgba(212,160,23,.1);border-color:var(--gold)}
+
+/* PARTNERS MARQUEE */
+.partners{text-align:center;overflow:hidden}
+.marquee{display:flex;gap:4rem;animation:marquee 25s linear infinite;width:max-content}
+.marquee:hover{animation-play-state:paused}
+.partner-item{display:flex;flex-direction:column;align-items:center;gap:.8rem;min-width:150px;opacity:.6;transition:opacity .3s}
+.partner-item:hover{opacity:1}
+.partner-item .logo-circle{width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:2rem;transition:all .3s}
+.partner-item:hover .logo-circle{border-color:var(--gold);box-shadow:0 0 20px var(--gold-glow)}
+.partner-item span{font-size:.85rem;font-weight:500}
+@keyframes marquee{to{transform:translateX(-50%)}}
+
+/* TECH/MEOWPOW */
+.tech{background:linear-gradient(180deg,var(--bg) 0%,var(--bg3) 50%,var(--bg) 100%);text-align:center}
+.tech-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem}
+.tech-card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:2.5rem;text-align:left;transition:all .4s;position:relative;overflow:hidden}
+.tech-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(124,58,237,.05),rgba(212,160,23,.05));opacity:0;transition:opacity .4s}
+.tech-card:hover{transform:translateY(-5px);border-color:rgba(212,160,23,.3)}
+.tech-card:hover::before{opacity:1}
+.tech-card>*{position:relative;z-index:1}
+.tech-icon{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-light));display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin-bottom:1.5rem}
+.tech-card h3{font-size:1.3rem;font-weight:700;margin-bottom:.8rem}
+.tech-card p{color:var(--text-dim);font-size:.95rem}
+
+/* MERGE MINING BANNER */
+.merge-banner{background:linear-gradient(135deg,rgba(124,58,237,.1),rgba(37,99,235,.1));border:1px solid rgba(124,58,237,.2);border-radius:24px;padding:3rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;margin-top:3rem;position:relative;overflow:hidden}
+.merge-banner::before{content:'';position:absolute;top:-100%;right:-100%;width:300%;height:300%;background:conic-gradient(from 0deg,transparent,rgba(124,58,237,.05),transparent 30%);animation:rotateBg 10s linear infinite}
+@keyframes rotateBg{to{transform:rotate(360deg)}}
+.merge-banner>*{position:relative;z-index:1}
+.merge-badge{display:inline-block;background:rgba(76,175,80,.2);color:#66bb6a;padding:.2rem .8rem;border-radius:6px;font-size:.75rem;font-weight:700;margin-bottom:.5rem}
+.merge-banner h3{font-size:1.5rem;font-weight:800}
+.merge-banner h3 .accent{color:var(--purple)}
+.merge-banner p{color:var(--text-dim);margin-top:.5rem;max-width:500px}
+.merge-tags{display:flex;gap:.5rem;margin-top:1rem;flex-wrap:wrap}
+.merge-tag{padding:.3rem .8rem;border:1px solid rgba(124,58,237,.3);border-radius:6px;font-size:.75rem;color:rgba(124,58,237,.8)}
+.ltc-logo{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,#345d9d,#8dc6f8);display:flex;align-items:center;justify-content:center;font-size:2.5rem;font-weight:900;color:#fff;flex-shrink:0}
+
+/* ROADMAP */
+.roadmap{text-align:center}
+.timeline{position:relative;max-width:800px;margin:0 auto}
+.timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--gold),var(--purple),var(--blue));transform:translateX(-50%)}
+.timeline-item{display:flex;align-items:flex-start;margin-bottom:3rem;position:relative}
+.timeline-item:nth-child(odd){flex-direction:row-reverse;text-align:right}
+.timeline-content{width:calc(50% - 40px);background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:1.5rem;transition:all .3s}
+.timeline-content:hover{border-color:var(--gold);transform:translateY(-3px)}
+.timeline-dot{position:absolute;left:50%;top:1.5rem;width:16px;height:16px;border-radius:50%;border:3px solid var(--gold);background:var(--bg);transform:translateX(-50%);z-index:2}
+.timeline-status{display:inline-block;padding:.2rem .6rem;border-radius:4px;font-size:.7rem;font-weight:700;margin-bottom:.5rem}
+.status-ongoing{background:rgba(212,160,23,.2);color:var(--gold)}
+.status-completed{background:rgba(76,175,80,.2);color:#66bb6a}
+.status-research{background:rgba(124,58,237,.2);color:#a78bfa}
+.timeline-content h4{font-size:1.1rem;font-weight:700;margin-bottom:.5rem}
+.timeline-content p{color:var(--text-dim);font-size:.9rem}
+
+/* TEAM */
+.team{background:var(--bg2);text-align:center}
+.team-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2rem}
+.team-card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:2.5rem 1.5rem;transition:all .4s;cursor:pointer}
+.team-card:hover{transform:translateY(-8px);border-color:var(--gold);box-shadow:0 20px 60px rgba(212,160,23,.1)}
+.team-avatar{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--purple));padding:3px;margin:0 auto 1.5rem;overflow:hidden}
+.team-avatar-inner{width:100%;height:100%;border-radius:50%;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:2.5rem;overflow:hidden}
+.team-avatar-inner img{width:100%;height:100%;object-fit:cover}
+.team-card h4{font-size:1.1rem;font-weight:700}
+.team-card .role{color:var(--gold);font-size:.85rem;font-weight:600;margin-top:.3rem}
+.team-card .role-badge{display:inline-block;margin-top:.8rem;padding:.3rem .8rem;border-radius:6px;font-size:.7rem;font-weight:700}
+.badge-founder{background:rgba(212,160,23,.2);color:var(--gold)}
+.badge-dev{background:rgba(124,58,237,.2);color:#a78bfa}
+.badge-community{background:rgba(37,99,235,.2);color:#60a5fa}
+
+/* BLOCK REWARD */
+.block-reward{text-align:center}
+.reward-visual{display:flex;align-items:center;justify-content:center;gap:3rem;flex-wrap:wrap;margin-top:2rem}
+.donut-container{position:relative;width:250px;height:250px}
+.donut-container svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut-container svg circle{fill:none;stroke-width:30;cx:125;cy:125;r:100}
+.donut-bg{stroke:rgba(255,255,255,.05)}
+.donut-miners{stroke:var(--gold);stroke-dasharray:377;stroke-dashoffset:150.8;transition:stroke-dashoffset 2s ease}
+.donut-fund{stroke:var(--purple);stroke-dasharray:377;stroke-dashoffset:226.2;stroke-dasharray:150.8 226.2;transition:stroke-dashoffset 2s ease}
+.donut-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut-label strong{font-size:1.8rem;font-weight:900}
+.donut-label span{color:var(--text-dim);font-size:.8rem}
+.reward-info{text-align:left;max-width:400px}
+.reward-item{display:flex;align-items:flex-start;gap:1rem;margin-bottom:1.5rem}
+.reward-pct{width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0}
+.pct-miners{background:rgba(212,160,23,.15);color:var(--gold)}
+.pct-fund{background:rgba(124,58,237,.15);color:#a78bfa}
+.reward-item h4{font-weight:700;margin-bottom:.2rem}
+.reward-item p{color:var(--text-dim);font-size:.85rem}
+
+/* FEATURES (Burn Explorer / PawPledge) */
+.features-grid{display:grid;grid-template-columns:1fr 1fr;gap:2rem;margin-top:2rem}
+.feature-card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:2.5rem;position:relative;overflow:hidden;transition:all .4s}
+.feature-card:hover{border-color:var(--gold);transform:translateY(-5px)}
+.feature-card .badge{display:inline-block;padding:.2rem .7rem;border-radius:5px;font-size:.7rem;font-weight:700;margin-bottom:1rem}
+.badge-investor{background:rgba(212,160,23,.15);color:var(--gold)}
+.badge-donor{background:rgba(124,58,237,.15);color:#a78bfa}
+.feature-card h3{font-size:1.5rem;font-weight:800;margin-bottom:.5rem}
+.feature-card p{color:var(--text-dim);font-size:.95rem;margin-bottom:1.5rem}
+.feature-btn{display:inline-flex;align-items:center;gap:.5rem;background:var(--gold);color:#000;padding:.7rem 1.5rem;border-radius:10px;font-weight:700;font-size:.9rem;transition:all .3s}
+.feature-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--gold-glow)}
+
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid rgba(255,255,255,.06);padding:3rem 2rem;text-align:center}
+footer p{color:var(--text-dim);font-size:.85rem}
+
+/* MOBILE */
+@media(max-width:768px){
+  .nav-links{display:none}
+  .hero h1{font-size:2.5rem}
+  .hero-mascot{display:none}
+  .features-grid{grid-template-columns:1fr}
+  .timeline::before{left:20px}
+  .timeline-item,.timeline-item:nth-child(odd){flex-direction:row;text-align:left}
+  .timeline-content{width:calc(100% - 60px);margin-left:auto}
+  .timeline-dot{left:20px}
+  .merge-banner{flex-direction:column;text-align:center}
+  .reward-visual{flex-direction:column}
+  .reward-info{text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">Meowcoin</div>
+  <div class="nav-links">
+    <a href="#impact">Impact</a>
+    <a href="#tech">Mining</a>
+    <a href="#roadmap">Roadmap</a>
+    <a href="#team">Team</a>
+    <a href="https://www.mewccrypto.com/wallets" target="_blank">Wallets</a>
+    <a href="https://www.mewccrypto.com/news" target="_blank">News</a>
+    <a class="nav-cta" href="https://www.mewccrypto.com/wallets" target="_blank">Get Started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <canvas id="particles"></canvas>
+  <div class="hero-mascot">
+    <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="120">&#128049;</text>
+    </svg>
+  </div>
+  <div class="hero-content anim">
+    <div class="hero-badge">&#128155; Supporting animal welfare since 2022</div>
+    <h1>Blockchain for<br>Animal Welfare</h1>
+    <p class="subtitle">Every transaction helps save lives</p>
+    <p class="desc">Meowcoin combines blockchain technology with a mission to help animals worldwide. Mine crypto. Save animals. Change the world.</p>
+    <div class="hero-buttons">
+      <a class="btn-primary" href="https://www.mewccrypto.com/wallets" target="_blank">Get Started</a>
+      <a class="btn-secondary" href="https://www.mewccrypto.com/mining" target="_blank">Start Mining</a>
+    </div>
+    <div class="quick-links">
+      <div class="qlink"><div class="qlink-icon">&#128188;</div><span>Wallets</span></div>
+      <div class="qlink"><div class="qlink-icon">&#9874;</div><span>Mining</span></div>
+      <div class="qlink"><div class="qlink-icon">&#128270;</div><span>Explorer</span></div>
+      <div class="qlink"><div class="qlink-icon">&#128101;</div><span>Community</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES: BURN EXPLORER / PAWPLEDGE -->
+<section style="background:var(--bg2);padding:5rem 2rem">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature-card anim">
+        <span class="badge badge-investor">INVESTORS</span>
+        <h3>Burn Explorer</h3>
+        <p>Explore Meowcoin burn data and track deflationary mechanics in real time.</p>
+        <a class="feature-btn" href="#">Open Burn Explorer &rarr;</a>
+      </div>
+      <div class="feature-card anim anim-delay-1">
+        <span class="badge badge-donor">DONORS &amp; SHELTERS</span>
+        <h3>PawPledge Live</h3>
+        <p>Explore current Meowcoin relief campaigns, track on-chain impact, and discover how to join upcoming rounds.</p>
+        <a class="feature-btn" href="#">Visit PawPledge &rarr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMPACT STATS -->
+<section class="impact" id="impact">
+  <div class="container" style="text-align:center">
+    <div class="section-badge anim">REAL IMPACT</div>
+    <h2 class="section-title anim">Real Impact, Real <span class="accent">Lives Saved</span></h2>
+    <p class="section-desc anim">Every MEWC transaction contributes to animal welfare organizations worldwide. Here's the difference we're making together.</p>
+    <div class="stats-grid">
+      <div class="stat-card anim">
+        <div class="stat-icon">&#128176;</div>
+        <div class="stat-number" data-target="54350" data-prefix="$" data-separator=",">$0</div>
+        <div class="stat-label">Total Donated</div>
+        <div class="stat-sublabel">Directly to animal welfare organizations</div>
+      </div>
+      <div class="stat-card anim anim-delay-1">
+        <div class="stat-icon">&#128151;</div>
+        <div class="stat-number" data-target="181" data-prefix="~">~0</div>
+        <div class="stat-label">Animals Helped</div>
+        <div class="stat-sublabel">Estimated based on average rescue costs</div>
+      </div>
+      <div class="stat-card anim anim-delay-2">
+        <div class="stat-icon">&#127873;</div>
+        <div class="stat-number" data-target="99">0</div>
+        <div class="stat-label">Donations Made</div>
+        <div class="stat-sublabel">Consistent contributions</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- RECENT DONATIONS -->
+<section class="donations">
+  <div class="container">
+    <h2 class="section-title anim" style="text-align:center">Recent <span class="accent">Contributions</span></h2>
+    <div class="donations-grid" style="margin-top:2rem">
+      <div class="donation-card anim">
+        <div class="donation-info"><h4>Cheyenne Animal Shelter</h4><span>Dec 21, 2025</span></div>
+        <div class="donation-amount">$100</div>
+      </div>
+      <div class="donation-card anim anim-delay-1">
+        <div class="donation-info"><h4>Panhandle Animal Welfare Society</h4><span>Dec 20, 2025</span></div>
+        <div class="donation-amount">$200</div>
+      </div>
+      <div class="donation-card anim anim-delay-2">
+        <div class="donation-info"><h4>Paws For Life</h4><span>Dec 4, 2025</span></div>
+        <div class="donation-amount">$100</div>
+      </div>
+      <div class="donation-card anim">
+        <div class="donation-info"><h4>CatMan TikTok@johnny.catman</h4><span>Nov 11, 2025</span></div>
+        <div class="donation-amount">$148</div>
+      </div>
+      <div class="donation-card anim anim-delay-1">
+        <div class="donation-info"><h4>The Cattery</h4><span>Nov 8, 2025</span></div>
+        <div class="donation-amount">$100</div>
+      </div>
+      <div class="donation-card anim anim-delay-2">
+        <div class="donation-info"><h4>Animal Haven</h4><span>Jun 5, 2025</span></div>
+        <div class="donation-amount">$500</div>
+      </div>
+    </div>
+    <div style="text-align:center">
+      <a class="view-all-btn" href="#">View All 99 Donations &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- PARTNERS MARQUEE -->
+<section class="partners">
+  <div class="container" style="text-align:center;margin-bottom:2rem">
+    <div class="section-badge anim">PARTNERS</div>
+    <h2 class="section-title anim">Our Animal Welfare <span class="accent">Partners</span></h2>
+  </div>
+  <div style="overflow:hidden">
+    <div class="marquee">
+      <div class="partner-item"><div class="logo-circle">&#128062;</div><span>Forgotten Animals</span></div>
+      <div class="partner-item"><div class="logo-circle">&#128054;</div><span>Edinburgh Dog &amp; Cat Home</span></div>
+      <div class="partner-item"><div class="logo-circle">&#128049;</div><span>Perry's Place</span></div>
+      <div class="partner-item"><div class="logo-circle">&#128062;</div><span>Pets of the Homeless</span></div>
+      <div class="partner-item"><div class="logo-circle">&#129446;</div><span>Animal Rescue Corps</span></div>
+      <!-- Duplicate for seamless loop -->
+      <div class="partner-item"><div class="logo-circle">&#128062;</div><span>Forgotten Animals</span></div>
+      <div class="partner-item"><div class="logo-circle">&#128054;</div><span>Edinburgh Dog &amp; Cat Home</span></div>
+      <div class="partner-item"><div class="logo-circle">&#128049;</div><span>Perry's Place</span></div>
+      <div class="partner-item"><div class="logo-circle">&#128062;</div><span>Pets of the Homeless</span></div>
+      <div class="partner-item"><div class="logo-circle">&#129446;</div><span>Animal Rescue Corps</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TECH / MEOWPOW -->
+<section class="tech" id="tech">
+  <div class="container" style="text-align:center">
+    <div class="section-badge anim">TECHNOLOGY</div>
+    <h2 class="section-title anim">Powered by <span class="accent">MeowPow</span></h2>
+    <p class="section-desc anim">Our custom algorithm built on ProgPow delivers unprecedented efficiency while maintaining the decentralization that makes cryptocurrency powerful.</p>
+    <div class="tech-grid">
+      <div class="tech-card anim">
+        <div class="tech-icon">&#9889;</div>
+        <h3>60% More Efficient</h3>
+        <p>MeowPow reduces power consumption by up to 60% compared to standard ProgPow implementations, making mining more accessible and environmentally friendly.</p>
+      </div>
+      <div class="tech-card anim anim-delay-1">
+        <div class="tech-icon">&#127760;</div>
+        <h3>Ultra-Decentralized</h3>
+        <p>4x faster DAG growth rate keeps mining accessible to everyday users with consumer gaming hardware.</p>
+      </div>
+      <div class="tech-card anim anim-delay-2">
+        <div class="tech-icon">&#127793;</div>
+        <h3>Eco-Conscious</h3>
+        <p>Significantly reduced energy consumption without compromising security -- the green choice for environmentally conscious crypto enthusiasts.</p>
+      </div>
+    </div>
+
+    <!-- MERGE MINING BANNER -->
+    <div class="merge-banner anim">
+      <div>
+        <div class="merge-badge">COMPLETED</div>
+        <h3>Merge Mining with <span class="accent">Litecoin</span></h3>
+        <p>Miners can simultaneously mine both MEWC and LTC for increased efficiency and network security.</p>
+        <div class="merge-tags">
+          <span class="merge-tag">Increased Security</span>
+          <span class="merge-tag">Higher Rewards</span>
+          <span class="merge-tag">Network Synergy</span>
+        </div>
+      </div>
+      <div class="ltc-logo">&#321;</div>
+    </div>
+
+    <a class="btn-primary" href="https://www.mewccrypto.com/mining" target="_blank" style="margin-top:3rem;display:inline-flex;align-items:center;gap:.5rem">Start Mining Meowcoin &rarr;</a>
+  </div>
+</section>
+
+<!-- BLOCK REWARD -->
+<section class="block-reward">
+  <div class="container" style="text-align:center">
+    <div class="section-badge anim">TOKENOMICS</div>
+    <h2 class="section-title anim">Block Reward <span class="accent">Allocation</span></h2>
+    <p class="section-desc anim">Meowcoin currently has a block reward of 5000 MEWC per block, distributed to maintain our ecosystem.</p>
+    <div class="reward-visual anim">
+      <div class="donut-container">
+        <svg viewBox="0 0 250 250">
+          <circle class="donut-bg" cx="125" cy="125" r="100"/>
+          <circle class="donut-miners" cx="125" cy="125" r="100" stroke-dasharray="376.99" stroke-dashoffset="150.8"/>
+          <circle cx="125" cy="125" r="100" stroke="var(--purple)" stroke-width="30" fill="none" stroke-dasharray="150.8 226.19" stroke-dashoffset="-226.19"/>
+        </svg>
+        <div class="donut-label">
+          <strong>5000</strong>
+          <span>MEWC/block</span>
+        </div>
+      </div>
+      <div class="reward-info">
+        <div class="reward-item">
+          <div class="reward-pct pct-miners">60%</div>
+          <div>
+            <h4>Miners</h4>
+            <p>The majority of block rewards go to miners who secure the network, ensuring a decentralized and robust blockchain. 3000 MEWC per block.</p>
+          </div>
+        </div>
+        <div class="reward-item">
+          <div class="reward-pct pct-fund">40%</div>
+          <div>
+            <h4>Meowcoin Fund</h4>
+            <p>This portion funds Donations, Development, and Marketing of Meowcoin. 2000 MEWC per block.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section class="roadmap" id="roadmap">
+  <div class="container" style="text-align:center">
+    <div class="section-badge anim">ROADMAP</div>
+    <h2 class="section-title anim">Building the <span class="accent">Future</span></h2>
+    <p class="section-desc anim">We're constantly developing new technologies to enhance Meowcoin's capabilities and expand our impact on animal welfare worldwide.</p>
+    <div class="timeline">
+      <div class="timeline-item anim">
+        <div class="timeline-content">
+          <span class="timeline-status status-ongoing">Ongoing</span>
+          <h4>PawPrint</h4>
+          <p>Tokenizing pets on the blockchain with unique digital identities and ownership records.</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+      <div class="timeline-item anim anim-delay-1">
+        <div class="timeline-content">
+          <span class="timeline-status status-completed">Completed</span>
+          <h4>Merge Mining</h4>
+          <p>Merge mining compatibility with the Litecoin network is now live! Mine both MEWC and LTC simultaneously.</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+      <div class="timeline-item anim anim-delay-2">
+        <div class="timeline-content">
+          <span class="timeline-status status-ongoing">Active Development</span>
+          <h4>Scaling Technology</h4>
+          <p>Exploring advanced scaling solutions including bigger block sizes, Taproot, and Segwit implementation.</p>
+        </div>
+        <div class="timeline-dot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="team" id="team">
+  <div class="container" style="text-align:center">
+    <div class="section-badge anim">OUR TEAM</div>
+    <h2 class="section-title anim">The Minds Behind <span class="accent">Meowcoin</span></h2>
+    <p class="section-desc anim">Passionate individuals dedicated to leveraging blockchain technology for animal welfare.</p>
+    <div class="team-grid">
+      <div class="team-card anim">
+        <div class="team-avatar"><div class="team-avatar-inner"><img src="https://www.mewccrypto.com/tim.jpg" alt="Meowmancer | Tim"></div></div>
+        <h4>Meowmancer | Tim</h4>
+        <div class="role">Founder</div>
+        <span class="role-badge badge-founder">Founder</span>
+      </div>
+      <div class="team-card anim anim-delay-1">
+        <div class="team-avatar"><div class="team-avatar-inner"><img src="https://www.mewccrypto.com/zach.jpeg" alt="Zach Price"></div></div>
+        <h4>Zach Price</h4>
+        <div class="role">Developer</div>
+        <span class="role-badge badge-dev">Developer</span>
+      </div>
+      <div class="team-card anim anim-delay-2">
+        <div class="team-avatar"><div class="team-avatar-inner"><img src="https://www.mewccrypto.com/mana.png" alt="Mana"></div></div>
+        <h4>Mana</h4>
+        <div class="role">Community</div>
+        <span class="role-badge badge-community">Community</span>
+      </div>
+      <div class="team-card anim anim-delay-3">
+        <div class="team-avatar"><div class="team-avatar-inner"><img src="https://www.mewccrypto.com/dj.jpeg" alt="DJ"></div></div>
+        <h4>DJ</h4>
+        <div class="role">Community</div>
+        <span class="role-badge badge-community">Community</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <p style="font-size:1.2rem;font-weight:800;margin-bottom:.5rem;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent">Meowcoin</p>
+    <p>Blockchain for Animal Welfare &bull; Every transaction helps save lives</p>
+    <p style="margin-top:1rem;font-size:.75rem">&copy; 2025 Meowcoin. All rights reserved.</p>
+  </div>
+</footer>
+
+<script>
+// Navbar scroll effect
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Scroll animations with IntersectionObserver
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+document.querySelectorAll('.anim').forEach(el => observer.observe(el));
+
+// Animated number counters
+let counted = false;
+const counterObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting && !counted) {
+      counted = true;
+      document.querySelectorAll('.stat-number[data-target]').forEach(el => {
+        const target = +el.dataset.target;
+        const prefix = el.dataset.prefix || '';
+        const useSep = el.dataset.separator === ',';
+        const duration = 2000;
+        const start = performance.now();
+        const tick = (now) => {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const val = Math.floor(eased * target);
+          el.textContent = prefix + (useSep ? val.toLocaleString() : val);
+          if (progress < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    }
+  });
+}, { threshold: 0.3 });
+document.querySelectorAll('.stat-card').forEach(el => counterObserver.observe(el));
+
+// Particle canvas
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas() {
+  canvas.width = canvas.parentElement.offsetWidth;
+  canvas.height = canvas.parentElement.offsetHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+for (let i = 0; i < 50; i++) {
+  particles.push({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    size: Math.random() * 2 + 0.5,
+    speedX: (Math.random() - 0.5) * 0.3,
+    speedY: (Math.random() - 0.5) * 0.3,
+    opacity: Math.random() * 0.5 + 0.1
+  });
+}
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => {
+    p.x += p.speedX;
+    p.y += p.speedY;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(212,160,23,${p.opacity})`;
+    ctx.fill();
+  });
+  // Draw connections
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 120) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(212,160,23,${0.05 * (1 - dist / 120)})`;
+        ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+</script>
+</body>
+</html>
